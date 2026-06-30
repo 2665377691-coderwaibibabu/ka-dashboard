@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品维度 · KA购进纯销流向看板</title>
+<link rel="stylesheet" href="dashboard.css">
+<script src="echarts.min.js"></script>
+<script src="ka_data.js"></script>
+<script src="dashboard_common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"></nav>
+  <header class="top">
+    <div>
+      <h1>产品维度分析</h1>
+      <div class="sub">数据来源：2026年1-5月KA购进纯销流向 · 12 个产品大类 · 金额（万元）</div>
+    </div>
+    <div class="sub" id="genInfo"></div>
+  </header>
+
+  <section class="filters">
+    <div class="row">
+      <div class="fgroup">
+        <label>总部类型</label>
+        <div class="chips" id="typeChips"></div>
+      </div>
+      <div class="fgroup">
+        <label>销售区</label>
+        <select id="regSel"><option value="">全部销售区</option></select>
+      </div>
+      <div class="fgroup">
+        <label>月份（多选）</label>
+        <div class="chips" id="monChips"></div>
+      </div>
+      <button class="reset" id="resetBtn">重置筛选</button>
+    </div>
+  </section>
+
+  <div class="statbar" id="statbar"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>产品大类纯销占比</h3>
+      <div class="hint">各产品大类纯销金额占比（当前筛选）</div>
+      <div class="chart" id="prodPie"></div>
+    </div>
+    <div class="card">
+      <h3>产品大类 · 购进 vs 纯销</h3>
+      <div class="hint">各产品购进与纯销金额对比，按纯销降序</div>
+      <div class="chart" id="cmpChart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>产品大类月度纯销趋势</h3>
+    <div class="hint">Top 6 产品大类的逐月纯销金额（其余归入其他）</div>
+    <div class="chart" id="trendChart"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>产品动销比</h3>
+      <div class="hint">纯销 / 购进，越高表示渠道动销越强</div>
+      <div class="chart" id="ratioChart"></div>
+    </div>
+    <div class="card">
+      <h3>Top 总部 × 产品结构</h3>
+      <div class="hint">纯销 Top 8 总部的产品大类构成（堆叠）</div>
+      <div class="chart" id="stackChart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>产品大类汇总 <span class="badge" id="tblCount"></span></h3>
+    <div class="hint">点击表头排序。动销比 = 纯销 / 购进。</div>
+    <div class="tablewrap">
+      <table id="tbl"><thead><tr id="thr"></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script src="product_page.js"></script>
+</body>
+</html>

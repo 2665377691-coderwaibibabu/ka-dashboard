@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KA客户下钻分析 - KA购进纯销流向看板</title>
+<link rel="stylesheet" href="dashboard.css">
+<script src="echarts.min.js"></script>
+<script src="ka_data.js"></script>
+<script src="dashboard_common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"></nav>
+
+  <header class="top">
+    <div>
+      <h1>KA 客户下钻分析</h1>
+      <div class="sub">选择单个 KA 客户，从产品结构、地域分布、月度趋势等维度进行深度透视分析</div>
+    </div>
+    <div class="sub" id="genInfo"></div>
+  </header>
+
+  <!-- 步骤1：客户选择 -->
+  <section class="filters">
+    <div class="row" style="align-items:center;">
+      <div class="fgroup" style="flex:1;max-width:500px;">
+        <label>
+          <span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:12px;text-align:center;line-height:22px;font-weight:700;margin-right:6px;">1</span>
+          选择要分析的 KA 客户
+        </label>
+        <select id="hqSel" style="width:100%;max-width:480px;padding:10px 14px;font-size:14px;">
+          <option value="">-- 请点击选择客户 --</option>
+        </select>
+      </div>
+      <div class="fgroup" id="hqInfoBox" style="display:none;">
+        <label>客户基本信息</label>
+        <div id="hqInfo" style="color:var(--txt);font-size:14px;padding:8px 12px;background:var(--panel2);border-radius:8px;border:1px solid var(--line);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 未选择客户时的引导提示 -->
+  <div id="guidePanel" style="background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:40px;text-align:center;">
+    <div style="font-size:48px;margin-bottom:16px;">&#128269;</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:10px;color:var(--txt);">请先选择一位 KA 客户</div>
+    <div style="color:var(--muted);font-size:14px;max-width:500px;margin:0 auto;line-height:1.8;">
+      从上方下拉框中选择客户后，本页面将展示该客户的：<br>
+      产品结构分析（各产品占比 / 购销对比 / 动销比）<br>
+      地域分布分析（各销售区及省份的纯销与动销比）<br>
+      月度趋势分析（购进纯销走势 / Top产品趋势）<br>
+      交叉矩阵表（产品维度与地域维度的汇总数据）
+    </div>
+  </div>
+
+  <!-- 步骤2：筛选器（客户选中后显示） -->
+  <section class="filters" id="detailFilters" style="display:none;">
+    <div class="row">
+      <div class="fgroup" style="min-width:140px;">
+        <label>
+          <span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;text-align:center;line-height:20px;font-weight:700;margin-right:6px;">2</span>
+          分析维度
+        </label>
+        <div class="chips" id="dimChips"></div>
+        <div style="color:var(--faint);font-size:11px;margin-top:4px;">切换表格的展示维度</div>
+      </div>
+      <div class="fgroup" style="flex:1;">
+        <label>产品大类筛选（多选）</label>
+        <div class="chips" id="prodChips"></div>
+        <div style="color:var(--faint);font-size:11px;margin-top:4px;">不选 = 显示全部产品</div>
+      </div>
+      <div class="fgroup" style="flex:1;">
+        <label>销售区筛选（多选）</label>
+        <div class="chips" id="regChips"></div>
+        <div style="color:var(--faint);font-size:11px;margin-top:4px;">不选 = 显示全部区域</div>
+      </div>
+      <div class="fgroup">
+        <label>月份筛选（多选）</label>
+        <div class="chips" id="monChips"></div>
+        <div style="color:var(--faint);font-size:11px;margin-top:4px;">不选 = 全部月份</div>
+      </div>
+      <button class="reset" id="resetBtn">重置筛选</button>
+    </div>
+  </section>
+
+  <!-- 客户选中后的分析内容 -->
+  <div id="analysisArea" style="display:none;">
+
+    <!-- 数据概览栏 -->
+    <div class="statbar" id="statbar"></div>
+
+    <!-- 核心 KPI -->
+    <section class="kpis" id="kpis"></section>
+
+    <!-- 产品结构分析 -->
+    <div class="sectionTitle">一、产品结构分析</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>各产品纯销金额占比</h3>
+        <div class="hint">该客户各产品大类的纯销金额分布情况</div>
+        <div class="chart" id="prodPieChart"></div>
+      </div>
+      <div class="card">
+        <h3>各产品购进与纯销对比</h3>
+        <div class="hint">蓝色=购进金额，绿色=纯销金额，按纯销金额降序排列</div>
+        <div class="chart" id="prodCmpChart"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>各产品动销比排行</h3>
+      <div class="hint">动销比 = 纯销 / 购进，高于100%（绿色）说明渠道动销良好，低于100%（橙色）说明存在库存积压</div>
+      <div class="chart" id="prodRatioChart"></div>
+    </div>
+
+    <!-- 地域分布分析 -->
+    <div class="sectionTitle">二、地域分布分析</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>各销售区纯销金额占比</h3>
+        <div class="hint">该客户在各销售区的纯销金额分布情况</div>
+        <div class="chart" id="regPieChart"></div>
+      </div>
+      <div class="card">
+        <h3>各销售区购进与纯销对比</h3>
+        <div class="hint">蓝色=购进金额，绿色=纯销金额，按纯销金额降序排列</div>
+        <div class="chart" id="regCmpChart"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>各省份动销比分布</h3>
+      <div class="hint">展示该客户覆盖的所有省份，动销比越高表示该省份渠道动销越强</div>
+      <div class="chart tall" id="provRatioChart"></div>
+    </div>
+
+    <!-- 月度趋势分析 -->
+    <div class="sectionTitle">三、月度趋势分析</div>
+    <div class="grid2">
+      <div class="card">
+        <h3>购进与纯销月度走势</h3>
+        <div class="hint">该客户逐月购进金额（蓝线）与纯销金额（绿线）的变化趋势</div>
+        <div class="chart" id="trendChart"></div>
+      </div>
+      <div class="card">
+        <h3>Top 6 产品纯销月度趋势</h3>
+        <div class="hint">该客户纯销金额最高的6个产品逐月走势，其余产品归入"其他"</div>
+        <div class="chart" id="prodTrendChart"></div>
+      </div>
+    </div>
+
+    <!-- 交叉矩阵表 -->
+    <div class="sectionTitle">四、数据明细</div>
+    <div class="card">
+      <h3>
+        <span id="crossTitle">产品维度明细</span>
+        <span class="badge" id="tblCount"></span>
+      </h3>
+      <div class="hint">点击表头可按对应列排序。动销比 = 纯销 / 购进 x 100%。纯销占比列的蓝色条表示该产品/区域在总纯销中的占比。</div>
+      <div class="tablewrap">
+        <table id="tbl"><thead><tr id="thr"></tr></thead><tbody id="tbody"></tbody></table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="customer_detail_page.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>总览 · KA购进纯销流向看板</title>
+<link rel="stylesheet" href="dashboard.css">
+<script src="echarts.min.js"></script>
+<script src="ka_data.js"></script>
+<script src="dashboard_common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"></nav>
+
+  <section class="hero">
+    <h1>KA 购进 · 纯销流向分析看板</h1>
+    <p>基于《2026年1-5月KA购进纯销流向》构建，覆盖 51 家 KA 连锁总部、12 个产品大类、21 个销售区。围绕「购进（渠道进货）」与「纯销（渠道动销）」两条流向，提供客户、产品、地域三个维度的多维筛选与可视化分析。</p>
+    <div class="tags" id="heroTags"></div>
+  </section>
+
+  <div class="sectionTitle">核心指标</div>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="sectionTitle">进入分析</div>
+  <div class="entryGrid">
+    <a class="entry" href="customer.html">
+      <div class="ico">👥</div>
+      <h2>客户维度分析</h2>
+      <p>逐 KA 总部透视：帕累托、排行、购进/纯销对比、动销比、LKA/NKA 结构与明细表。支持下钻到单客户。</p>
+      <div class="feats"><em>帕累托图</em><em>Top榜单</em><em>购销对比</em><em>客户下钻</em></div>
+      <span class="go">进入客户看板 →</span>
+    </a>
+    <a class="entry green" href="product.html">
+      <div class="ico">📦</div>
+      <h2>产品维度分析</h2>
+      <p>12 个产品大类的购进 / 纯销规模、月度趋势、动销比与 KA 总部贡献结构。</p>
+      <div class="feats"><em>产品占比</em><em>月度趋势</em><em>动销比</em><em>总部×产品</em></div>
+      <span class="go">进入产品看板 →</span>
+    </a>
+    <a class="entry purple" href="region.html">
+      <div class="ico">🗺️</div>
+      <h2>地域维度分析</h2>
+      <p>21 个销售区 / 30 个省份的购进纯销分布、动销比热度与区域产品结构。</p>
+      <div class="feats"><em>销售区排行</em><em>购销对比</em><em>动销比</em><em>区域结构</em></div>
+      <span class="go">进入地域看板 →</span>
+    </a>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>购进 vs 纯销 月度趋势</h3>
+      <div class="hint">全量按月汇总，单位万元</div>
+      <div class="chart" id="trendChart"></div>
+    </div>
+    <div class="card">
+      <h3>产品大类结构</h3>
+      <div class="hint">各产品大类纯销金额占比</div>
+      <div class="chart" id="prodPie"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Top 12 KA 总部（纯销）</h3>
+      <div class="hint">按纯销金额降序</div>
+      <div class="chart" id="topHqChart"></div>
+    </div>
+    <div class="card">
+      <h3>销售区购进 / 纯销对比 Top 15</h3>
+      <div class="hint">按纯销金额降序</div>
+      <div class="chart" id="regChart"></div>
+    </div>
+  </div>
+</div>
+
+<script src="index_page.js"></script>
+</body>
+</html>
